@@ -48,7 +48,7 @@ Shader "AguaEstilizadaURP"
             Name "ForwardUnlit"
             Tags { "LightMode" = "UniversalForward" }
 
-            //Transparência
+            //Transparencia
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
             Cull Back
@@ -67,7 +67,7 @@ Shader "AguaEstilizadaURP"
             TEXTURE2D(_FoamMask);
             SAMPLER(sampler_FoamMask);
 
-            //Variáveis do material 
+            //Variaveis do material 
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST;
                 float4 _FoamMask_ST;
@@ -115,10 +115,10 @@ Shader "AguaEstilizadaURP"
             {
                 Varyings OUT;
 
-                //Posição na cena
+                //Posicao na cena
                 float3 posWS = TransformObjectToWorld(IN.positionOS.xyz);
 
-                //Ondas nos vértices
+                //Ondas nos vertices
                 float waveA = sin(_Time.y * _WaveSpeed + posWS.x * _WaveFrequency);
                 float waveB = cos(_Time.y * _WaveSpeed * 0.8 + posWS.z * _WaveFrequency * 1.15);
                 float waveCombined = (waveA + waveB) * 0.5;
@@ -140,7 +140,7 @@ Shader "AguaEstilizadaURP"
 
             half4 frag(Varyings IN) : SV_Target
             {
-                //Movimento e distorção da UV
+                //Movimento e distorcaoo da UV
                 float2 uvDistort = float2(
                     sin(_Time.y * 1.3 + IN.uvMain.y * 8.0),
                     cos(_Time.y * 1.1 + IN.uvMain.x * 8.0)
@@ -153,11 +153,11 @@ Shader "AguaEstilizadaURP"
                 half caustic2 = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uvLayer2).r;
                 half caustics = (caustic1 + caustic2) * 0.5h;
 
-                //Cor da água
+                //Cor da agua
                 half waterBlend = saturate(caustics * 0.7h + IN.waveHeight * 0.35h);
                 half3 waterColor = lerp(_DeepColor.rgb, _ShallowColor.rgb, waterBlend);
 
-                //Espuma da água
+                //Espuma da agua
                 float2 uvFoam = IN.uvFoam + _Time.y * _FoamUVSpeed.xy + uvDistort * 0.6;
                 half maskSample = SAMPLE_TEXTURE2D(_FoamMask, sampler_FoamMask, uvFoam).r;
 
